@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#eceeea">
+<title>운전면허 필기 벼락치기</title>
+<meta name="description" content="시험까지 남은 시간을 고르면 점수가 많이 걸린 문제부터 풀 수 있어요.">
+<style>
+:root{
+  --road:#eceeea; --paper:#fff; --ink:#17201b; --sub:#59635d; --line:#d3d8d2;
+  --sign:#0a6a3f; --sign-deep:#075231; --blue:#0b57a4; --blue-bg:#e6effa; --red:#c4231c; --red-bg:#fbeae8; --yellow:#f6b911;
+}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--road);color:var(--ink);font:400 17px/1.55 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:520px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom))}
+
+/* 첫 화면 */
+.name{font-size:15px;font-weight:700;color:var(--sub)}
+h1{font-size:34px;line-height:1.22;font-weight:800;letter-spacing:-.03em;margin:6px 0 20px}
+.lic{display:grid;grid-template-columns:1fr 1fr;border:1.5px solid var(--ink);border-radius:12px;overflow:hidden;margin-bottom:14px;background:var(--paper)}
+.lic button{padding:11px 8px;text-align:center;font-weight:700;min-height:48px}
+.lic button[aria-pressed=true]{background:var(--ink);color:#fff}
+.lic small{font-size:14px;font-weight:500;margin-left:5px}
+.sign{background:var(--sign);border-radius:20px;padding:5px}
+.sign-in{border:3px solid #fff;border-radius:16px;overflow:hidden}
+.sign button{display:grid;grid-template-columns:1fr auto;align-items:baseline;width:100%;color:#fff;padding:13px 18px 12px;min-height:68px}
+.sign button+button{border-top:1px solid #ffffff4d}
+.sign button:active{background:var(--sign-deep)}
+.sign b{font-size:25px;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+.sign .n{font-size:25px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.2}
+.sign .n i{font-style:normal;font-size:16px;font-weight:700;margin-left:2px}
+.sign span.s{grid-column:1/-1;font-size:14.5px;color:#e3f1e9}
+.rows{margin-top:14px;background:var(--paper);border-radius:14px}
+.rows button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;padding:15px 18px;min-height:54px;font-weight:700}
+.rows button+button{border-top:1px solid var(--line)}
+.rows button span{font-weight:500;font-size:15px;color:var(--sub);text-align:right}
+details{margin-top:22px}
+summary{font-weight:700;cursor:pointer;padding:8px 0;min-height:44px}
+details p{font-size:15.5px;color:var(--sub);margin:4px 0 10px}
+table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums;margin-bottom:10px}
+th,td{padding:7px 0;border-bottom:1px solid var(--line);text-align:right;font-weight:500}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--sub);font-size:14px}
+footer{margin-top:22px;padding-top:16px;border-top:1px solid var(--line);font-size:13.5px;line-height:1.6;color:var(--sub)}
+footer a{color:inherit}
+
+/* 문제 화면 */
+.bar{position:sticky;top:0;z-index:2;background:var(--road);max-width:520px;margin:0 auto;padding:max(8px,env(safe-area-inset-top)) 20px 10px}
+.bar div.t{display:flex;align-items:center;justify-content:space-between;min-height:44px;font-variant-numeric:tabular-nums}
+.bar .x{min-width:44px;min-height:44px;font-weight:700;color:var(--sub);font-size:16px}
+.bar .c{font-weight:800}.bar .c i{font-style:normal;font-weight:500;color:var(--sub)}
+.bar .r{min-width:44px;text-align:right;font-weight:700;font-size:16px;color:var(--sub)}
+.bar .r.low{color:var(--red)}
+.prog{height:5px;border-radius:3px;background:var(--line);overflow:hidden}
+.prog div{height:100%;background:var(--sign);width:0;transition:width .25s ease-out}
+.quiz{max-width:520px;margin:0 auto;padding:8px 20px 130px}
+.meta{font-size:14.5px;font-weight:600;color:var(--sub);margin-bottom:6px;display:flex;gap:8px;align-items:center}
+.two{background:var(--yellow);color:var(--ink);padding:1px 8px;border-radius:5px;font-weight:800}
+h2{font-size:20.5px;line-height:1.42;font-weight:750;letter-spacing:-.015em}
+.pic{display:block;width:100%;height:auto;border-radius:10px;margin-top:14px;background:#dfe3de}
+.pic.sg{width:auto;max-width:min(190px,60%);max-height:200px;margin-left:auto;margin-right:auto;background:none;border-radius:0;mix-blend-mode:multiply}
+.pic.wide{max-width:min(300px,85%);max-height:260px}
+.hint{list-style:none;padding:0;margin-top:12px;font-size:15.5px;color:var(--ink)}
+.hint li{padding-left:13px;position:relative}
+.hint li:before{content:"";position:absolute;left:0;top:.62em;width:5px;height:5px;background:var(--sub)}
+.opts{margin-top:16px;display:grid;gap:8px}
+.opt{display:grid;grid-template-columns:26px 1fr;gap:10px;background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;min-height:52px;width:100%;font-size:16.5px;line-height:1.48}
+.opt .no{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--sub);display:grid;place-items:center;font-size:14px;font-weight:700;line-height:1;color:var(--sub)}
+.opt.pick{border-color:var(--ink)}.opt.pick .no{background:var(--ink);border-color:var(--ink);color:#fff}
+.opt.ok{border-color:var(--blue);background:var(--blue-bg)}.opt.ok .no{background:var(--blue);border-color:var(--blue);color:#fff}
+.opt.no-ok{border-color:var(--red);background:var(--red-bg)}.opt.no-ok .no{background:var(--red);border-color:var(--red);color:#fff}
+.opt em{font-style:normal;font-weight:700;font-size:14px;display:block}.opt.ok em{color:var(--blue)}.opt.no-ok em{color:var(--red)}
+.opt:disabled{cursor:default;color:inherit}
+.exp{margin-top:18px;border-top:2px solid var(--ink);padding-top:12px}
+.exp strong{font-size:19px;font-weight:800}.exp.good strong{color:var(--blue)}.exp.bad strong{color:var(--red)}
+.exp p{white-space:pre-line;font-size:15.5px;margin-top:6px}
+.exp p.cut{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.more{font-weight:700;font-size:15px;color:var(--sub);text-decoration:underline;text-underline-offset:3px;min-height:44px}
+.exp img{max-width:100%;height:auto;margin-top:10px}
+.dock{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(#eceeea00,var(--road) 22%);padding:22px 20px calc(16px + env(safe-area-inset-bottom))}
+.dock>div{max-width:480px;margin:0 auto;display:flex;gap:8px}
+.go{flex:1;background:var(--ink);color:#fff;border-radius:12px;min-height:54px;text-align:center;font-weight:800;font-size:18px}
+.go.sec{background:var(--paper);color:var(--ink);border:1.5px solid var(--ink);flex:0 0 32%}
+.go:disabled{opacity:.35;cursor:default}
+
+/* 결과 */
+.score{font-size:76px;line-height:1;font-weight:800;letter-spacing:-.045em;font-variant-numeric:tabular-nums;margin:10px 0 8px}
+.score i{font-style:normal;font-size:22px;letter-spacing:0;color:var(--sub);margin-left:6px;font-weight:600}
+.res h1{margin-bottom:4px}.res p{color:var(--sub);font-size:16px;margin-bottom:18px}
+.stack{display:grid;gap:10px;margin-top:20px}.stack .go{width:100%;flex:none}
+.stack .go.sec{flex:none}
+.wl{list-style:none;padding:0;margin-top:8px}.wl li{padding:12px 0;border-bottom:1px solid var(--line);font-size:15.5px}
+.wl small{display:block;color:var(--blue);font-size:15px;font-weight:600;margin-top:2px}
+@media (max-width:350px){h1{font-size:29px}.sign b,.sign .n{font-size:22px}}
+@media (prefers-reduced-motion:reduce){.prog div{transition:none}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<noscript>자바스크립트를 켜야 문제를 풀 수 있어요.</noscript>
+<script src="questions.js"></script>
+<script>
+(()=>{'use strict';
+/* 계정을 만들면 여기에 아이디를 적는다. 비어 있으면 화면에 나오지 않는다. */
+const INSTAGRAM='';
+const {q:LIST,order,val,comp}=BANK, by=new Map(LIST.map(d=>[d.n,d]));
+const NAME={O:'문장',T:'문장',P:'사진',I:'일러스트',S:'안전표지',H:'대형·특수차'};
+const PASS={1:70,2:60};
+const PLANS=[['1h','1시간',90],['3h','3시간',270],['day','하루',540],['all','이틀 이상',order.length]];
+const KEY='pilgi-20261130', app=document.getElementById('app');
+let st={lic:2,runs:{},wrong:[],mock:null};
+try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const same=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));
+const shuffle=(a,r=Math.random)=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const seeded=s=>()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296};
+/* 남은 시간만큼 앞에서 자른 뒤, 앞쪽 중요도는 지키면서 30문제 단위로만 섞는다 */
+const planList=n=>{const L=order.slice(0,n),r=seeded(n),out=[];for(let i=0;i<L.length;i+=30)out.push(...shuffle(L.slice(i,i+30),r));return out};
+const points=n=>Math.round(order.slice(0,n).reduce((s,x)=>s+(val[by.get(x).k]||0),0));
+let cur=null,tick=null;
+
+/* 뒤로 가기를 누르면 페이지를 떠나지 않고 첫 화면으로 간다 */
+const enter=()=>{if(!history.state||!history.state.in)history.pushState({in:1},'')};
+const leave=()=>{if(history.state&&history.state.in)history.back();else home()};
+addEventListener('popstate',()=>home());
+
+function home(){
+  clearInterval(tick);cur=null;
+  const row=([id,t,n])=>{const r=st.runs[id],go=r&&r.i>0&&r.i<n;
+    return `<button data-plan="${id}"><b>${t}</b><span class="n">${n.toLocaleString()}<i>문제</i></span><span class="s">${go?`${r.i.toLocaleString()}문제까지 풀었어요. 이어서 풀기`:id==='all'?'전체 문제. 중요한 순서대로':`다 맞히면 약 ${points(n)}점어치`}</span></button>`};
+  const cnt=k=>LIST.filter(d=>d.k===k).length, pt=k=>comp[k][0]*comp[k][1], pic=cnt('P')+cnt('I');
+  app.innerHTML=`<div class="wrap">
+  <p class="name">운전면허 필기 벼락치기</p>
+  <h1>시험까지 <br>얼마나 남았어요?</h1>
+  <div class="lic" role="group" aria-label="면허 종류">${[2,1].map(l=>`<button data-lic="${l}" aria-pressed="${st.lic===l}">${l}종 보통<small>${PASS[l]}점 합격</small></button>`).join('')}</div>
+  <div class="sign"><div class="sign-in">${PLANS.map(row).join('')}</div></div>
+  <div class="rows">
+    <button data-mock>모의시험<span>${st.mock?'보던 시험 이어서':'39문제, 40분'}</span></button>
+    ${st.wrong.length?`<button data-wrong>틀린 문제<span>${st.wrong.length}개 다시 풀기</span></button>`:''}
+  </div>
+  <details><summary>문제를 고른 기준</summary>
+    <p>한 문제에 점수가 많이 걸린 유형부터 골랐어요. 사진과 일러스트는 ${pic}문제뿐인데 ${pt('P')+pt('I')}점이 나와요.</p>
+    <table><tr><th>유형</th><th>문제 수</th><th>시험 점수</th></tr>
+    <tr><td>사진</td><td>${cnt('P')}</td><td>${pt('P')}점</td></tr><tr><td>일러스트</td><td>${cnt('I')}</td><td>${pt('I')}점</td></tr>
+    <tr><td>답이 2개인 문장</td><td>${cnt('T')}</td><td>${pt('T')}점</td></tr><tr><td>안전표지</td><td>${cnt('S')}</td><td>${pt('S')}점</td></tr>
+    <tr><td>답이 1개인 문장</td><td>${cnt('O')}</td><td>${pt('O')}점</td></tr><tr><td>영상(여기에는 없음)</td><td>35</td><td>5점</td></tr></table>
+    <p>유형별 점수는 널리 알려진 구성이고 공단 공식 발표는 아니에요. 점어치는 이 구성으로 계산한 추정치예요. 문제 수는 한 문제를 40초로 잡았어요. 대형·특수차 문제 ${cnt('H')}개는 맨 뒤에 있어요.</p>
+  </details>
+  <footer>
+    문제 출처: 한국도로교통공단, 운전면허 학과시험 문제은행(2026년 11월 30일 시행), 공공누리 제1유형. <a href="https://www.safedriving.or.kr/notice/rerBankList.do?menuCode=MN-PO-1151" target="_blank" rel="noopener">원본과 영상 문제 보기</a><br>
+    공단과 관계없는 개인이 만들었어요. 문제와 해설은 원문이고, 푸는 순서만 새로 정했어요.${INSTAGRAM?`<br><a href="https://www.instagram.com/${esc(INSTAGRAM)}/" target="_blank" rel="noopener">@${esc(INSTAGRAM)}</a>`:''}
+  </footer></div>`;
+  scrollTo(0,0);
+}
+
+function card(d,pick,done){
+  const sg=d.k==='S', wide=sg&&d.s&&d.s[0]/d.s[1]>1.15;
+  return `<div class="meta"><span>${NAME[d.k]} ${d.n}번</span>${d.a.length>1?'<span class="two">답 2개</span>':''}</div>
+  <h2 tabindex="-1">${esc(d.q)}</h2>
+  ${d.f?`<img class="pic${sg?' sg':''}${wide?' wide':''}" src="img/${d.f}" width="${d.s[0]}" height="${d.s[1]}" alt="${d.n}번 문제 그림">`:''}
+  ${d.h.length?`<ul class="hint">${d.h.map(h=>`<li>${esc(h)}</li>`).join('')}</ul>`:''}
+  <div class="opts">${d.o.map((o,i)=>{const n=i+1,p=pick.includes(n),ok=d.a.includes(n);
+    const c=done?(ok?' ok':p?' no-ok':''):p?' pick':'';
+    const tag=done?(ok?`<em>${p?'정답, 내가 고른 답':'정답'}</em>`:p?'<em>내가 고른 답</em>':''):'';
+    return `<button class="opt${c}" data-o="${n}" aria-pressed="${p}"${done?' disabled':''}><span class="no">${n}</span><span>${esc(o)}${tag}</span></button>`}).join('')}</div>`;
+}
+const preload=n=>{const d=by.get(n);if(d&&d.f)new Image().src='img/'+d.f};
+const bar=(i,n,right='')=>`<div class="bar"><div class="t"><button class="x" data-exit>나가기</button><span class="c">${(i+1).toLocaleString()} <i>/ ${n.toLocaleString()}</i></span><span class="r">${right}</span></div><div class="prog"><div style="width:${i/n*100}%"></div></div></div>`;
+
+/* 풀기 */
+function study(id,list,i=0,right=0,miss=[]){enter();cur={mode:'study',id,list,i,right,miss,pick:[],done:false};draw()}
+function draw(){
+  const c=cur,d=by.get(c.list[c.i]);
+  app.innerHTML=bar(c.i,c.list.length)+`<section class="quiz">${card(d,c.pick,c.done)}<div id="exp" aria-live="polite"></div></section><div class="dock" hidden><div><button class="go" data-next>${c.i+1<c.list.length?'다음 문제':'결과 보기'}</button></div></div>`;
+  scrollTo(0,0);preload(c.list[c.i+1]);
+}
+function grade(){
+  const c=cur,d=by.get(c.list[c.i]),ok=same(c.pick,d.a);c.done=true;
+  if(ok){c.right++;st.wrong=st.wrong.filter(n=>n!==d.n)}else{c.miss.push(d.n);if(!st.wrong.includes(d.n))st.wrong.push(d.n)}
+  if(c.id!=='wrong')st.runs[c.id]={i:c.i+1,right:c.right,miss:c.miss};
+  save();
+  const y=scrollY;app.querySelector('.quiz').innerHTML=card(d,c.pick,true)+`<div class="exp ${ok?'good':'bad'}" role="status"><strong>${ok?'맞았어요':'틀렸어요. 정답 '+d.a.join(', ')+'번'}</strong>${d.e?`<p class="cut">${esc(d.e)}</p><button class="more" data-more hidden>해설 더 보기</button>`:''}${d.ef?`<img src="img/${d.ef}" width="${d.es[0]}" height="${d.es[1]}" style="max-width:180px" alt="해설 그림">`:''}</div>`;
+  app.querySelector('.dock').hidden=false;scrollTo(0,y);
+  const p=app.querySelector('.exp p');if(p&&p.scrollHeight>p.clientHeight+4)app.querySelector('[data-more]').hidden=false;else if(p)p.classList.remove('cut');
+  const e=app.querySelector('.exp').getBoundingClientRect(),lim=innerHeight-100;
+  if(e.top+80>lim)scrollBy({top:Math.min(e.bottom-lim,e.top-120),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+}
+function next(){const c=cur;if(++c.i<c.list.length){c.pick=[];c.done=false;draw()}else finish()}
+function finish(){
+  const c=cur,n=c.list.length;if(c.id!=='wrong')delete st.runs[c.id];save();
+  app.innerHTML=`<div class="wrap res"><p class="name">${c.id==='wrong'?'틀린 문제 다시 풀기':PLANS.find(p=>p[0]===c.id)[1]+' 코스'}</p>
+  <h1>${n.toLocaleString()}문제를 다 풀었어요</h1><div class="score">${c.right.toLocaleString()}<i>개 맞음</i></div>
+  <p>${st.wrong.length?`틀린 문제가 ${st.wrong.length}개 남았어요. 다시 풀어 맞히면 목록에서 빠져요.`:'남은 틀린 문제가 없어요.'}</p>
+  <div class="stack">${st.wrong.length?'<button class="go" data-wrong>틀린 문제 다시 풀기</button>':'<button class="go" data-mock>모의시험 보기</button>'}<button class="go sec" data-exit>처음으로</button></div></div>`;
+  cur=null;scrollTo(0,0);
+}
+
+/* 모의시험 */
+function newMock(){
+  const L=[];for(const k of ['O','T','P','I','S'])L.push(...shuffle(LIST.filter(d=>d.k===k)).slice(0,comp[k][0]).map(d=>d.n));
+  return {list:L,ans:{},i:0,end:Date.now()+40*60e3,lic:st.lic};
+}
+function mock(){enter();if(!st.mock)st.mock=newMock();save();cur={mode:'mock'};drawMock();clearInterval(tick);tick=setInterval(clock,500);clock()}
+function clock(){
+  const m=st.mock;if(!m||!cur||cur.mode!=='mock')return clearInterval(tick);
+  const s=Math.max(0,Math.ceil((m.end-Date.now())/1000)),e=app.querySelector('.bar .r');
+  if(e){e.textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;e.classList.toggle('low',s<300)}
+  if(s===0)submit();
+}
+const submitText=()=>{const m=st.mock,left=m.list.filter(x=>(m.ans[x]||[]).length!==by.get(x).a.length).length;return left?`안 푼 ${left}개 두고 제출`:'제출하기'};
+function drawMock(){
+  const m=st.mock,d=by.get(m.list[m.i]),n=m.list.length;
+  app.innerHTML=bar(m.i,n)+`<section class="quiz">${card(d,m.ans[d.n]||[],false)}</section><div class="dock"><div><button class="go sec" data-prev${m.i?'':' disabled'}>이전</button>${m.i+1<n?'<button class="go" data-mnext>다음</button>':`<button class="go" data-submit>${submitText()}</button>`}</div></div>`;
+  scrollTo(0,0);preload(m.list[m.i+1]);clock();
+}
+function submit(){
+  clearInterval(tick);const m=st.mock;if(!m)return;
+  const bad=[];let score=0;const by5={};
+  for(const n of m.list){const d=by.get(n),ok=same(m.ans[n]||[],d.a),p=comp[d.k][1],b=by5[d.k]||(by5[d.k]=[0,0]);b[1]++;
+    if(ok){score+=p;b[0]++}else{bad.push(d);if(!st.wrong.includes(n))st.wrong.push(n)}}
+  const pass=score>=PASS[m.lic];st.mock=null;save();cur=null;
+  app.innerHTML=`<div class="wrap res"><p class="name">${m.lic}종 보통 모의시험</p><h1>${pass?'합격선을 넘었어요':`합격까지 ${PASS[m.lic]-score}점 남았어요`}</h1>
+  <div class="score">${score}<i>/ 95점</i></div><p>합격선은 ${PASS[m.lic]}점이에요. 영상 1문제(5점)는 빼고 계산했어요.</p>
+  <table><tr><th>유형</th><th>맞은 수</th></tr>${[['O','답이 1개인 문장'],['T','답이 2개인 문장'],['P','사진'],['I','일러스트'],['S','안전표지']].map(([k,t])=>`<tr><td>${t}</td><td>${by5[k][0]} / ${by5[k][1]}</td></tr>`).join('')}</table>
+  <div class="stack">${bad.length?'<button class="go" data-wrong>틀린 문제 다시 풀기</button>':''}<button class="go sec" data-mock>새 모의시험 보기</button><button class="go sec" data-exit>처음으로</button></div>
+  ${bad.length?`<details><summary>틀린 문제 ${bad.length}개 보기</summary><ul class="wl">${bad.map(d=>`<li>${d.n}번. ${esc(d.q)}<small>정답 ${d.a.map(a=>`${a}번 ${esc(d.o[a-1])}`).join('<br>정답 ')}</small></li>`).join('')}</ul></details>`:''}</div>`;
+  scrollTo(0,0);
+}
+
+function choose(n){
+  if(!cur)return;
+  if(cur.mode==='mock'){const m=st.mock,d=by.get(m.list[m.i]);m.ans[d.n]=toggle(m.ans[d.n]||[],n,d.a.length);save();paint(m.ans[d.n]);const b=app.querySelector('[data-submit]');if(b)b.textContent=submitText();return}
+  if(cur.done)return;const d=by.get(cur.list[cur.i]);cur.pick=toggle(cur.pick,n,d.a.length);paint(cur.pick);if(cur.pick.length===d.a.length)grade();
+}
+const toggle=(a,n,max)=>a.includes(n)?a.filter(x=>x!==n):max===1?[n]:a.length<max?[...a,n]:[a[a.length-1],n];
+const paint=p=>app.querySelectorAll('.opt').forEach(b=>{const on=p.includes(+b.dataset.o);b.classList.toggle('pick',on);b.setAttribute('aria-pressed',on)});
+
+app.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
+  if(d.o)choose(+d.o);
+  else if('next' in d)next();
+  else if('mnext' in d){st.mock.i++;save();drawMock()}
+  else if('prev' in d){st.mock.i--;save();drawMock()}
+  else if('submit' in d)submit();
+  else if('more' in d){app.querySelector('.exp p').classList.remove('cut');b.remove()}
+  else if('exit' in d)leave();
+  else if(d.lic){st.lic=+d.lic;save();app.querySelectorAll('[data-lic]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.lic===st.lic))}
+  else if(d.plan){const p=PLANS.find(x=>x[0]===d.plan),r=st.runs[p[0]],L=planList(p[2]);r&&r.i<L.length?study(p[0],L,r.i,r.right,r.miss):study(p[0],L)}
+  else if('wrong' in d)study('wrong',shuffle(st.wrong));
+  else if('mock' in d)mock();
+});
+addEventListener('keydown',e=>{if(!cur||e.metaKey||e.ctrlKey)return;const n=+e.key;
+  if(n>=1&&n<=5){const b=app.querySelector(`.opt[data-o="${n}"]`);if(b&&!b.disabled)choose(n)}
+  else if(e.key==='Enter'&&e.target.tagName!=='BUTTON'){const b=app.querySelector('[data-next],[data-mnext]');if(b&&b.offsetParent)b.click()}});
+if(history.state&&history.state.in)history.replaceState(null,'');
+home();
+})();
+</script>
+</body>
+</html>
